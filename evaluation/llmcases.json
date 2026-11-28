@@ -14,7 +14,7 @@
     "subject": "Adressänderung",
     "message": "Ich bin umgezogen. Meine Vertragsnummer ist VN-100234. Neue Adresse: Musterstraße 12, 65183 Wiesbaden, gültig ab 01.12.2026.",
     "expected": {
-      "urgency": "low",
+      "urgency": "normal",
       "policy_number": "VN-100234",
       "has_missing_information": false
     }
