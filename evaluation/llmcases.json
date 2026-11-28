@@ -36,7 +36,7 @@
     "expected": {
       "urgency": "normal",
       "policy_number": "VN-200567",
-      "has_missing_information": true
+      "has_missing_information": false
     }
   },
   {
@@ -77,6 +77,46 @@
       "urgency": "low",
       "policy_number": null,
       "has_missing_information": true
+    }
+  },
+  {
+    "id": "fall-09-brand",
+    "subject": "Brand in meiner Wohnung",
+    "message": "In meiner Wohnung hat es heute Nacht gebrannt, die Feuerwehr war im Einsatz. Meine Vertragsnummer ist VN-300111. Was muss ich jetzt tun?",
+    "expected": {
+      "urgency": "high",
+      "policy_number": "VN-300111",
+      "has_missing_information": false
+    }
+  },
+  {
+    "id": "fall-10-einbruch",
+    "subject": "Einbruch",
+    "message": "Bei uns wurde gestern eingebrochen. Die Haustür ist aufgebrochen und der Fernseher fehlt. Die Polizei hat den Vorfall aufgenommen.",
+    "expected": {
+      "urgency": "high",
+      "policy_number": null,
+      "has_missing_information": true
+    }
+  },
+  {
+    "id": "fall-11-sturmschaden",
+    "subject": "Sturmschaden am Dach",
+    "message": "Der Sturm hat letzte Nacht Dachziegel abgedeckt, jetzt regnet es ins Dachgeschoss. Vertragsnummer VN-300456.",
+    "expected": {
+      "urgency": "high",
+      "policy_number": "VN-300456",
+      "has_missing_information": false
+    }
+  },
+  {
+    "id": "fall-12-bagatellschaden",
+    "subject": "Frage zu einem kleinen Schaden",
+    "message": "Mir ist vor drei Wochen beim Umzug eine Tasse zerbrochen, der Wert liegt bei etwa 8 Euro. Ich wollte nur wissen, ob man so etwas überhaupt melden kann. Vertragsnummer VN-300789.",
+    "expected": {
+      "urgency": "low",
+      "policy_number": "VN-300789",
+      "has_missing_information": false
     }
   }
 ]
