@@ -54,7 +54,7 @@
     "subject": "Mehrere Fragen",
     "message": "Ich möchte meine Adresse ändern und gleichzeitig wissen, ob ich meine Police auf ein anderes Auto umschreiben kann.",
     "expected": {
-      "urgency": "low",
+      "urgency": "normal",
       "policy_number": null,
       "has_missing_information": true
     }
