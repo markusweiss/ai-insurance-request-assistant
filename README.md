@@ -36,6 +36,10 @@ flowchart LR
   Deckungs- oder Leistungsentscheidung und keine Anbindung an Vertragssysteme.
 - **Austauschbarer Service:** Die Analyse liegt hinter einer Service-Schicht.
   Dadurch lassen sich Tests mit einem Fake-Service ohne API-Key ausführen.
+- **Menschliche Prüfung im Code erzwungen:** `requires_human_review` wird nach
+  der Modellantwort im Code immer auf `true` gesetzt, unabhängig davon, was das
+  Modell zurückgibt. Eine wichtige Sicherheitsregel hängt damit nicht allein vom
+  Prompt ab.  
 
 ## Hintergrund und Nutzen
 
@@ -120,8 +124,13 @@ python -m evaluation.run_eval
 ```
 
 Geprüft werden Dringlichkeit, extrahierte Vertragsnummer und das Erkennen
-fehlender Angaben. Die Ergebnisse sind eine Momentaufnahme und keine
-Qualitätsgarantie, da LLM-Antworten variieren können.
+fehlender Angaben. Jeder Fall wird dreimal ausgeführt, weil LLM-Antworten bei
+Grenzfällen variieren können. Instabile Felder werden in der Ausgabe markiert.
+Die Definitionen für Dringlichkeit und fehlende Angaben stehen im Systemprompt
+(`app/prompts.py`), die Erwartungswerte in `evaluation/llmcases.json`.
+
+Die Ergebnisse sind eine Momentaufnahme mit wenigen synthetischen Fällen und
+keine Qualitätsgarantie.
 
 
 ## Weitere geplante Ausbaustufen
