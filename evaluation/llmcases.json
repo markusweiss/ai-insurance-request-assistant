@@ -32,7 +32,7 @@
   {
     "id": "fall-04-doppelte-abbuchung",
     "subject": "Doppelte Abbuchung",
-    "message": "Mein Beitrag wurde diesen Monat zweimal abgebucht. Vertragsnummer VN-200567. Bitte erstatten Sie den doppelten Betrag.",
+    "message": "Mein Beitrag von 54,90 Euro wurde am 03.11.2026 zweimal abgebucht. Vertragsnummer VN-200567. Bitte erstatten Sie den doppelten Betrag.",
     "expected": {
       "urgency": "normal",
       "policy_number": "VN-200567",
