@@ -32,6 +32,7 @@ class MistralAnalyzer:
                 {"role": "user", "content": user_content},
             ],
             response_format=RequestAnalysis,
+            temperature=0.0,  # Low randomness for consistent classification.
         )
 
         # Extract the structured response.
