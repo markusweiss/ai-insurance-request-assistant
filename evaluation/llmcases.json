@@ -47,7 +47,8 @@
       "urgency": "high",
       "policy_number": null,
       "has_missing_information": true
-    }
+    },
+    "note": "Bekannter Grenzfall: Ohne Deckungsfrage (Fall 13) oder mit andauerndem Schaden (Fall 14) stuft das Modell high ein."
   },
   {
     "id": "fall-06-mehrere-anliegen",
