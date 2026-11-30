@@ -118,5 +118,25 @@
       "policy_number": "VN-300789",
       "has_missing_information": false
     }
+  },
+  {
+    "id": "fall-13-wasserschaden-ohne-deckungsfrage",
+    "subject": "Rohrbruch",
+    "message": "Bei mir ist gestern ein Rohr geplatzt.",
+    "expected": {
+      "urgency": "high",
+      "policy_number": null,
+      "has_missing_information": true
+    }
+  },
+  {
+    "id": "fall-14-wasserschaden-andauernd",
+    "subject": "Ist mein Wasserschaden versichert?",
+    "message": "Bei mir ist gestern ein Rohr geplatzt und die Küche steht noch unter Wasser. Zahlt meine Versicherung den Schaden?",
+    "expected": {
+      "urgency": "high",
+      "policy_number": null,
+      "has_missing_information": true
+    }
   }
 ]
