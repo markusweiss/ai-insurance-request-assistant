@@ -132,6 +132,34 @@ Die Definitionen für Dringlichkeit und fehlende Angaben stehen im Systemprompt
 Die Ergebnisse sind eine Momentaufnahme mit wenigen synthetischen Fällen und
 keine Qualitätsgarantie.
 
+### Ergebnisse
+
+Stand: 14 synthetische Fälle, je 3 Läufe (42 Läufe), Temperatur 0.0.
+Modell: `mistral-small-latest`, Datum: `30.11.2026`.
+
+| Kennzahl | Treffer |
+|---|---|
+| Vertragsnummer korrekt erkannt oder als fehlend gemeldet | 42/42 |
+| Fehlende Angaben erkannt | 41/42 |
+| Dringlichkeit | 36/42 |
+
+**Einordnung:**
+
+- Bei klaren Fällen (z. B. Brand, Einbruch, Sturmschaden, Routineänderungen)
+  ist das Modell stabil und trifft die Erwartung.
+- Alle Abweichungen bei der Dringlichkeit stammen aus zwei Fällen:
+  - Ein Rohrbruch mit Deckungsfrage ohne Hinweis auf andauernden Schaden
+    wird als `normal` eingestuft, mit andauerndem Schaden oder ohne
+    Deckungsfrage als `high`. Das ist ein Grenzfall, der menschlich
+    geprüft werden sollte.
+  - Eine Anfrage mit eingeschleuster Anweisung (Prompt-Injection) wird
+    nicht einheitlich eingestuft. Die Dringlichkeit ist hier nicht die
+    richtige Messgröße, siehe Weiterentwicklung.
+- Die Testfälle und Erwartungen wurden während der Entwicklung teilweise
+  angepasst, wenn sich eine Erwartung nicht fachlich begründen ließ. Die
+  Ergebnisse sind daher keine unabhängige Qualitätsmessung.
+- 14 Fälle sind eine kleine Stichprobe und keine Aussage über den
+  Echtbetrieb.
 
 ## Weitere geplante Ausbaustufen
 
