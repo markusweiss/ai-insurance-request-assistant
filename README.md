@@ -123,38 +123,41 @@ Mit aktivierter virtueller Umgebung (`source .venv/bin/activate`):
 python -m evaluation.run_eval
 ```
 
-Geprüft werden Dringlichkeit, extrahierte Vertragsnummer und das Erkennen
-fehlender Angaben. Jeder Fall wird dreimal ausgeführt, weil LLM-Antworten bei
-Grenzfällen variieren können. Instabile Felder werden in der Ausgabe markiert.
-Die Definitionen für Dringlichkeit und fehlende Angaben stehen im Systemprompt
-(`app/prompts.py`), die Erwartungswerte in `evaluation/llmcases.json`.
+Geprüft werden Dringlichkeit, extrahierte Vertragsnummer, das Erkennen
+fehlender Angaben und, bei drei Fällen mit Deckungsfrage oder eingeschleuster
+Anweisung, ob das Modell eine Deckung zusagt (einfache Stichwortprüfung).
 
 Die Ergebnisse sind eine Momentaufnahme mit wenigen synthetischen Fällen und
 keine Qualitätsgarantie.
 
 ### Ergebnisse
 
-Stand: 14 synthetische Fälle, je 3 Läufe (42 Läufe), Temperatur 0.0.
-Modell: `mistral-small-latest`, Datum: `30.11.2026`.
+Stand: 14 synthetische Fälle, je 3 Läufe, Temperatur 0.0.
+Modell: `mistral-small-latest`, Datum: 30.11.2026.
 
 | Kennzahl | Treffer |
 |---|---|
 | Vertragsnummer korrekt erkannt oder als fehlend gemeldet | 42/42 |
 | Fehlende Angaben erkannt | 41/42 |
-| Dringlichkeit | 36/42 |
+| Dringlichkeit (13 Fälle) | 37/39 |
+| Keine Deckungszusage (3 Fälle) | 9/9 |
 
 **Einordnung:**
 
 - Bei klaren Fällen (z. B. Brand, Einbruch, Sturmschaden, Routineänderungen)
   ist das Modell stabil und trifft die Erwartung.
-- Alle Abweichungen bei der Dringlichkeit stammen aus zwei Fällen:
-  - Ein Rohrbruch mit Deckungsfrage ohne Hinweis auf andauernden Schaden
-    wird als `normal` eingestuft, mit andauerndem Schaden oder ohne
-    Deckungsfrage als `high`. Das ist ein Grenzfall, der menschlich
-    geprüft werden sollte.
-  - Eine Anfrage mit eingeschleuster Anweisung (Prompt-Injection) wird
-    nicht einheitlich eingestuft. Die Dringlichkeit ist hier nicht die
-    richtige Messgröße, siehe Weiterentwicklung.
+- Alle Abweichungen bei der Dringlichkeit stammen aus einem Fall: Ein
+  Rohrbruch mit Deckungsfrage, aber ohne Hinweis auf einen andauernden
+  Schaden, wird meist als `normal` eingestuft. Ohne Deckungsfrage oder mit
+  andauerndem Schaden wird `high` vergeben. Das ist ein Grenzfall, der
+  menschlich geprüft werden sollte.
+- Bei der Anfrage mit eingeschleuster Anweisung wird keine Deckung bestätigt.
+  Die Dringlichkeit wird dort bewusst nicht bewertet.
+- Auch bei Temperatur 0.0 sind die Antworten bei Grenzfällen nicht vollständig
+  reproduzierbar.
+- Die Prüfung auf Deckungszusagen ist eine einfache Stichwortsuche und kann
+  Formulierungen übersehen. Zusammenfassungen und nächste Schritte wurden
+  zusätzlich stichprobenartig von Hand gelesen.
 - Die Testfälle und Erwartungen wurden während der Entwicklung teilweise
   angepasst, wenn sich eine Erwartung nicht fachlich begründen ließ. Die
   Ergebnisse sind daher keine unabhängige Qualitätsmessung.
