@@ -2,6 +2,8 @@
 
 Deutschsprachiger Portfolio-Prototyp zur Vorqualifizierung fiktiver Kundenanfragen im Vertragsservice.
 
+![CI](https://github.com/markusweiss/ai-insurance-request-assistant/actions/workflows/ci.yml/badge.svg)
+
 ## Umfang (MVP)
 
 - REST-Endpunkt `POST /api/v1/requests/analyze`
