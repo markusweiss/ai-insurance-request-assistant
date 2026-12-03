@@ -144,6 +144,51 @@ Teil des Images. Der Container läuft ohne Root-Rechte. Der Image-Build wird
 in der CI-Pipeline geprüft, der Start des Containers wurde bisher nicht
 automatisiert getestet.
 
+## CI/CD
+
+Die Pipeline (GitHub Actions, `.github/workflows/ci.yml`) führt bei jedem Push
+die Unit-Tests aus (`pytest`, ohne API-Key) und prüft, ob sich das
+Docker-Image bauen lässt.
+
+Die Evaluation mit echtem Modell läuft bewusst nicht in der Pipeline: Sie
+benötigt einen API-Key, verursacht Kosten und liefert nicht bei jedem Lauf
+identische Zahlen.
+
+## Zielarchitektur (Konzept)
+
+Der Prototyp läuft lokal. Dieser Abschnitt skizziert, wie ein produktiver
+Betrieb aussehen könnte. Nichts davon ist umgesetzt.
+
+```mermaid
+flowchart LR
+    A["Sachbearbeitung<br/>Fachanwendung"] --> B["API-Schicht<br/>Authentifizierung"]
+    B --> C["Container-Dienst<br/>FastAPI-Anwendung"]
+    C --> D["LLM-Zugang<br/>freigegebener Anbieter"]
+    C --> E["Secret-Verwaltung<br/>API-Schlüssel"]
+    C --> F["Logging und Monitoring<br/>ohne Nachrichteninhalte"]
+    G["CI/CD-Pipeline"] --> H["Container-Registry"]
+    H --> C
+```
+
+**Entscheidungen und offene Punkte:**
+
+- **Secrets:** Der API-Schlüssel liegt in einer Secret-Verwaltung (z. B. Azure
+  Key Vault) und wird dem Container zur Laufzeit übergeben, nicht im Image.
+- **Authentifizierung:** Der Prototyp hat keine. Produktiv wäre eine Anbindung
+  an das Identitätssystem der Organisation nötig (z. B. Microsoft Entra ID).
+- **Logging:** Der Prototyp schreibt keine Nachrichteninhalte in Logs.
+  Produktiv sollten Korrelations-IDs und technische Metriken protokolliert
+  werden, aber keine Kundentexte.
+- **Datenschutz und Regulatorik:** Vor einem Echtbetrieb müssten
+  Datenstandort, Auftragsverarbeitung, die Einordnung nach EU AI Act und
+  die Freigabe des Modellanbieters geklärt werden. Der Prototyp verwendet
+  ausschließlich synthetische Daten.
+- **Modellwahl:** Statt eines Alias wie `latest` sollte eine feste
+  Modellversion verwendet werden. Vor jedem Modell- oder Prompt-Wechsel läuft
+  die Evaluation erneut.
+- **Menschliche Prüfung:** Bleibt in jeder Ausbaustufe verpflichtend und wird
+  im Code erzwungen.
+
 ### Ergebnisse
 
 Stand: 14 synthetische Fälle, je 3 Läufe, Temperatur 0.0.
