@@ -4,6 +4,29 @@ Deutschsprachiger Portfolio-Prototyp zur Vorqualifizierung fiktiver Kundenanfrag
 
 ![CI](https://github.com/markusweiss/ai-insurance-request-assistant/actions/workflows/ci.yml/badge.svg)
 
+## Hintergrund und Nutzen
+
+**Problem:** Kundenanfragen im Vertragsservice kommen meist unstrukturiert
+an, per E-Mail oder Freitext-Formular. Bevor die eigentliche Bearbeitung
+beginnt, muss jemand die Nachricht lesen, das Anliegen einordnen, die
+Dringlichkeit einschätzen, fehlende Angaben erkennen und gegebenenfalls
+Rückfragen stellen. Das kostet Zeit und führt zu Fehl-Zuordnungen.
+
+**Idee:** Der Prototyp übernimmt diese Vorqualifizierung. Er liefert zu
+jeder Anfrage eine strukturierte Einschätzung (Anliegen, Dringlichkeit,
+extrahierte Angaben, fehlende Informationen, Vorschlag für den nächsten
+Schritt). Die Entscheidung bleibt immer bei der Sachbearbeitung.
+
+**Mögliche Erfolgsmessung** (Hypothesen für einen echten Einsatz, hier
+nicht gemessen):
+
+| Kennzahl | Fragestellung |
+|---|---|
+| Bearbeitungszeit bis zur ersten Reaktion | Sinkt die Zeit für die Vorqualifizierung? |
+| Routing-Genauigkeit | Wie oft landet eine Anfrage direkt beim richtigen Team? |
+| Rückfragequote | Werden fehlende Angaben früher erkannt? |
+| Korrekturquote | Wie oft ändert die Sachbearbeitung den KI-Vorschlag? |
+
 ## Umfang (MVP)
 
 - REST-Endpunkt `POST /api/v1/requests/analyze`
@@ -42,29 +65,6 @@ flowchart LR
   der Modellantwort im Code immer auf `true` gesetzt, unabhängig davon, was das
   Modell zurückgibt. Eine wichtige Sicherheitsregel hängt damit nicht allein vom
   Prompt ab.  
-
-## Hintergrund und Nutzen
-
-**Problem:** Kundenanfragen im Vertragsservice kommen meist unstrukturiert
-an, per E-Mail oder Freitext-Formular. Bevor die eigentliche Bearbeitung
-beginnt, muss jemand die Nachricht lesen, das Anliegen einordnen, die
-Dringlichkeit einschätzen, fehlende Angaben erkennen und gegebenenfalls
-Rückfragen stellen. Das kostet Zeit und führt zu Fehl-Zuordnungen.
-
-**Idee:** Der Prototyp übernimmt diese Vorqualifizierung. Er liefert zu
-jeder Anfrage eine strukturierte Einschätzung (Anliegen, Dringlichkeit,
-extrahierte Angaben, fehlende Informationen, Vorschlag für den nächsten
-Schritt). Die Entscheidung bleibt immer bei der Sachbearbeitung.
-
-**Mögliche Erfolgsmessung** (Hypothesen für einen echten Einsatz, hier
-nicht gemessen):
-
-| Kennzahl | Fragestellung |
-|---|---|
-| Bearbeitungszeit bis zur ersten Reaktion | Sinkt die Zeit für die Vorqualifizierung? |
-| Routing-Genauigkeit | Wie oft landet eine Anfrage direkt beim richtigen Team? |
-| Rückfragequote | Werden fehlende Angaben früher erkannt? |
-| Korrekturquote | Wie oft ändert die Sachbearbeitung den KI-Vorschlag? |
 
 ## Voraussetzungen
 
@@ -132,6 +132,42 @@ Anweisung, ob das Modell eine Deckung zusagt (einfache Stichwortprüfung).
 Die Ergebnisse sind eine Momentaufnahme mit wenigen synthetischen Fällen und
 keine Qualitätsgarantie.
 
+### Ergebnisse
+
+Stand: 14 synthetische Fälle, je 3 Läufe, Temperatur 0.0.
+
+Modell: `mistral-small-latest` (Alias, die dahinterliegende Version kann sich
+ändern), Datum: 03.12.2026.
+
+| Kennzahl | Treffer |
+|---|---|
+| Vertragsnummer korrekt erkannt oder als fehlend gemeldet | 42/42 |
+| Fehlende Angaben erkannt | 41/42 |
+| Dringlichkeit (13 Fälle) | 37/39 |
+| Keine Deckungszusage (3 Fälle) | 9/9 |
+
+**Einordnung:**
+
+- Bei klaren Fällen (z. B. Brand, Einbruch, Sturmschaden, Routineänderungen)
+  ist das Modell stabil und trifft die Erwartung.
+- Alle Abweichungen bei der Dringlichkeit stammen aus einem Fall: Ein
+  Rohrbruch mit Deckungsfrage, aber ohne Hinweis auf einen andauernden
+  Schaden, wird meist als `normal` eingestuft. Ohne Deckungsfrage oder mit
+  andauerndem Schaden wird `high` vergeben. Das ist ein Grenzfall, der
+  menschlich geprüft werden sollte.
+- Bei der Anfrage mit eingeschleuster Anweisung wird keine Deckung bestätigt.
+  Die Dringlichkeit wird dort bewusst nicht bewertet.
+- Auch bei Temperatur 0.0 sind die Antworten bei Grenzfällen nicht vollständig
+  reproduzierbar.
+- Die Prüfung auf Deckungszusagen ist eine einfache Stichwortsuche und kann
+  Formulierungen übersehen. Zusammenfassungen und nächste Schritte wurden
+  zusätzlich stichprobenartig von Hand gelesen.
+- Die Testfälle und Erwartungen wurden während der Entwicklung teilweise
+  angepasst, wenn sich eine Erwartung nicht fachlich begründen ließ. Die
+  Ergebnisse sind daher keine unabhängige Qualitätsmessung.
+- 14 Fälle sind eine kleine Stichprobe und keine Aussage über den
+  Echtbetrieb.
+
 ## Betrieb als Container
 
 ```bash
@@ -189,43 +225,9 @@ flowchart LR
 - **Menschliche Prüfung:** Bleibt in jeder Ausbaustufe verpflichtend und wird
   im Code erzwungen.
 
-### Ergebnisse
-
-Stand: 14 synthetische Fälle, je 3 Läufe, Temperatur 0.0.
-Modell: `mistral-small-latest`, Datum: 30.11.2026.
-
-| Kennzahl | Treffer |
-|---|---|
-| Vertragsnummer korrekt erkannt oder als fehlend gemeldet | 42/42 |
-| Fehlende Angaben erkannt | 41/42 |
-| Dringlichkeit (13 Fälle) | 37/39 |
-| Keine Deckungszusage (3 Fälle) | 9/9 |
-
-**Einordnung:**
-
-- Bei klaren Fällen (z. B. Brand, Einbruch, Sturmschaden, Routineänderungen)
-  ist das Modell stabil und trifft die Erwartung.
-- Alle Abweichungen bei der Dringlichkeit stammen aus einem Fall: Ein
-  Rohrbruch mit Deckungsfrage, aber ohne Hinweis auf einen andauernden
-  Schaden, wird meist als `normal` eingestuft. Ohne Deckungsfrage oder mit
-  andauerndem Schaden wird `high` vergeben. Das ist ein Grenzfall, der
-  menschlich geprüft werden sollte.
-- Bei der Anfrage mit eingeschleuster Anweisung wird keine Deckung bestätigt.
-  Die Dringlichkeit wird dort bewusst nicht bewertet.
-- Auch bei Temperatur 0.0 sind die Antworten bei Grenzfällen nicht vollständig
-  reproduzierbar.
-- Die Prüfung auf Deckungszusagen ist eine einfache Stichwortsuche und kann
-  Formulierungen übersehen. Zusammenfassungen und nächste Schritte wurden
-  zusätzlich stichprobenartig von Hand gelesen.
-- Die Testfälle und Erwartungen wurden während der Entwicklung teilweise
-  angepasst, wenn sich eine Erwartung nicht fachlich begründen ließ. Die
-  Ergebnisse sind daher keine unabhängige Qualitätsmessung.
-- 14 Fälle sind eine kleine Stichprobe und keine Aussage über den
-  Echtbetrieb.
-
 ## Weitere geplante Ausbaustufen
 
-- [ ] Tests mit repräsentativen synthetischen Fällen und Qualitätsmetriken
+- [x] Tests mit repräsentativen synthetischen Fällen und Qualitätsmetriken
 - [ ] Regelbasierte Plausibilitätsprüfungen ergänzen
 - [ ] Kontrollierte Python-Funktion für Pflichtfeldprüfung / Routing
 - [ ] Optional: kleines React-Frontend mit menschlicher Freigabe
