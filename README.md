@@ -132,6 +132,18 @@ Anweisung, ob das Modell eine Deckung zusagt (einfache Stichwortprüfung).
 Die Ergebnisse sind eine Momentaufnahme mit wenigen synthetischen Fällen und
 keine Qualitätsgarantie.
 
+## Betrieb als Container
+
+```bash
+docker build -t ai-insurance-request-assistant .
+docker run --rm -p 8000:8000 --env-file .env ai-insurance-request-assistant
+```
+
+Der API-Key wird erst beim Start über die Umgebung übergeben und ist nicht
+Teil des Images. Der Container läuft ohne Root-Rechte. Der Image-Build wird
+in der CI-Pipeline geprüft, der Start des Containers wurde bisher nicht
+automatisiert getestet.
+
 ### Ergebnisse
 
 Stand: 14 synthetische Fälle, je 3 Läufe, Temperatur 0.0.
