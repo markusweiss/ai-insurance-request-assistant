@@ -225,9 +225,23 @@ flowchart LR
 - **Menschliche Prüfung:** Bleibt in jeder Ausbaustufe verpflichtend und wird
   im Code erzwungen.
 
-## Weitere geplante Ausbaustufen
+## Stand und Ausblick
 
-- [x] Tests mit repräsentativen synthetischen Fällen und Qualitätsmetriken
-- [ ] Regelbasierte Plausibilitätsprüfungen ergänzen
-- [ ] Kontrollierte Python-Funktion für Pflichtfeldprüfung / Routing
+**Umgesetzt:**
+
+- [x] Strukturierte Analyse mit Pydantic-Validierung und erzwungener menschlicher Prüfung
+- [x] Unit-Tests ohne API-Key (Fake-Service)
+- [x] Evaluation mit 14 synthetischen Fällen, Mehrfachläufen und Prüfung auf Deckungszusagen
+- [x] Definierte Dringlichkeitsstufen im Systemprompt, abgeleitet aus Evaluationsbefunden
+- [x] CI-Pipeline (Tests, Docker-Image-Build) und Dockerfile
+
+**Geplant:**
+
+- [ ] Evaluationsdatensatz erweitern (30 bis 50 Fälle, davon neue Fälle, die
+      beim Schärfen des Prompts nicht verwendet wurden)
+- [ ] Robustere Prüfung auf Deckungszusagen (z. B. ein zweites Modell als Prüfer)
+- [ ] Feste Modellversion statt Alias
+- [ ] Deterministische Pflichtfeldprüfung und Routing nach dem LLM-Schritt
+- [ ] Container-Start in der Pipeline testen (`/health`)
+- [ ] Authentifizierung und Logging mit Korrelations-IDs
 - [ ] Optional: kleines React-Frontend mit menschlicher Freigabe
