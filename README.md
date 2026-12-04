@@ -245,3 +245,4 @@ flowchart LR
 - [ ] Container-Start in der Pipeline testen (`/health`)
 - [ ] Authentifizierung und Logging mit Korrelations-IDs
 - [ ] Optional: kleines React-Frontend mit menschlicher Freigabe
+
