@@ -105,6 +105,45 @@ curl -X POST "http://127.0.0.1:8000/api/v1/requests/analyze" \
   -d '{"subject":"Fehlende Vertragsunterlagen","message":"Ich habe vor einigen Wochen eine Versicherung abgeschlossen, aber noch keine Vertragsunterlagen erhalten. Können Sie prüfen, ob mein Vertrag aktiv ist?"}'
 ```
 
+### Beispielantwort
+
+```json
+{
+  "analysis": {
+    "category": "Vertragsverwaltung",
+    "customer_concern": "Fehlende Vertragsunterlagen nach Abschluss einer Versicherung",
+    "urgency": "normal",
+    "extracted_information": {
+      "policy_number": null,
+      "requested_start_date": null,
+      "product_or_policy_type": null,
+      "other_details": [
+        "Kunde hat vor einigen Wochen eine Versicherung abgeschlossen",
+        "Vertragsunterlagen wurden noch nicht erhalten"
+      ]
+    },
+    "missing_information": [
+      "Versicherungssumme oder Produktart (falls in der Anfrage implizit enthalten, aber nicht explizit genannt)",
+      "Datum des Vertragsabschlusses (falls nicht durch 'vor einigen Wochen' abgedeckt)"
+    ],
+    "summary": "Der Kunde hat vor einigen Wochen eine Versicherung abgeschlossen, erhält jedoch noch keine Vertragsunterlagen und fragt nach dem Aktivstatus des Vertrags.",
+    "recommended_next_step": "Kontaktieren Sie den Kunden, um die fehlenden Vertragsunterlagen nachzusenden oder den Versandstatus zu prüfen. Klären Sie dabei, ob der Vertrag bereits aktiv ist oder ob es Verzögerungen im Versand gab. Dokumentieren Sie die Rückmeldung des Kunden.",
+    "requires_human_review": true,
+    "limitations_note": "No actual policy status has been verified. The analysis must be reviewed by an authorized person."
+  }
+}
+```
+
+Die wichtigsten Felder:
+
+- `urgency`: Dringlichkeit nach der Definition im Systemprompt (`low`, `normal`, `high`).
+- `extracted_information`: Nur Angaben, die ausdrücklich in der Anfrage stehen. Alles andere bleibt `null`, es werden keine Vertragsnummern erfunden.
+- `missing_information`: Angaben, die für die Bearbeitung noch fehlen. Die Evaluation prüft bisher nur, ob überhaupt Angaben als fehlend erkannt werden, nicht, ob die Liste inhaltlich treffend ist. Im Beispiel ist sie es nur teilweise.
+- `recommended_next_step`: Ein Vorschlag für die Sachbearbeitung, keine Entscheidung.
+- `requires_human_review`: Wird im Code immer auf `true` gesetzt, unabhängig von der Modellantwort.
+
+Das Ergebnis ist ein Beispiel für einen einzelnen Lauf. Formulierungen können bei erneutem Aufruf abweichen.
+
 ## Tests
 
 ```bash
@@ -245,4 +284,5 @@ flowchart LR
 - [ ] Container-Start in der Pipeline testen (`/health`)
 - [ ] Authentifizierung und Logging mit Korrelations-IDs
 - [ ] Optional: kleines React-Frontend mit menschlicher Freigabe
+- [ ] Inhaltliche Qualität der Liste fehlender Angaben bewerten (nicht nur, ob sie leer ist)
 
