@@ -39,8 +39,8 @@ class RequestAnalysis(BaseModel):
     recommended_next_step: str
     requires_human_review: bool = True
     limitations_note: str = (
-        "No actual policy status has been verified. "
-        "The analysis must be reviewed by an authorized person."
+        "Es wurde kein tatsächlicher Vertragsstatus geprüft. "
+        "Die Analyse muss von einer berechtigten Person geprüft werden."
     )
 
 
