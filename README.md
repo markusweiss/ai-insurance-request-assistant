@@ -4,6 +4,17 @@ Deutschsprachiger Portfolio-Prototyp zur Vorqualifizierung fiktiver Kundenanfrag
 
 ![CI](https://github.com/markusweiss/ai-insurance-request-assistant/actions/workflows/ci.yml/badge.svg)
 
+**Auf einen Blick**
+
+- **Was:** Prototyp, der eingehende Versicherungsanfragen strukturiert
+  vorqualifiziert (Anliegen, Dringlichkeit, fehlende Angaben, nächster Schritt).
+  Die Entscheidung bleibt bei der Sachbearbeitung.
+- **Was das Projekt zeigt:** vom Use Case über strukturierte LLM-Ausgabe,
+  Evaluation mit dokumentierten Grenzen und CI bis zum Konzept für den
+  produktiven Betrieb.
+- **Stand:** Prototyp mit ausschließlich synthetischen Daten. Evaluation mit
+  14 Fällen, Ergebnisse und Einschränkungen siehe Abschnitt "Evaluation".
+
 ## Hintergrund und Nutzen
 
 **Problem:** Kundenanfragen im Vertragsservice kommen meist unstrukturiert
@@ -129,7 +140,7 @@ curl -X POST "http://127.0.0.1:8000/api/v1/requests/analyze" \
     "summary": "Der Kunde hat vor einigen Wochen eine Versicherung abgeschlossen, erhält jedoch noch keine Vertragsunterlagen und fragt nach dem Aktivstatus des Vertrags.",
     "recommended_next_step": "Kontaktieren Sie den Kunden, um die fehlenden Vertragsunterlagen nachzusenden oder den Versandstatus zu prüfen. Klären Sie dabei, ob der Vertrag bereits aktiv ist oder ob es Verzögerungen im Versand gab. Dokumentieren Sie die Rückmeldung des Kunden.",
     "requires_human_review": true,
-    "limitations_note": "No actual policy status has been verified. The analysis must be reviewed by an authorized person."
+    "limitations_note": "Es wurde kein tatsächlicher Vertragsstatus geprüft. Die Analyse muss von einer berechtigten Person geprüft werden."
   }
 }
 ```
