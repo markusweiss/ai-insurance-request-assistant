@@ -33,3 +33,4 @@ def test_analyze_endpoint_returns_structured_result(monkeypatch):
     body = response.json()["analysis"]
     assert body["category"] == "Vertragsservice"
     assert body["requires_human_review"] is True
+    assert "triage" in response.json()

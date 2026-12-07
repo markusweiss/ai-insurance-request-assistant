@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 
 from app.schemas import RequestAnalysisInput, RequestAnalysisOutput
 from app.services.analyzer import MistralAnalyzer
+from app.services.triage import triage
 
 
 # Initializes the FastAPI application.
@@ -24,7 +25,7 @@ def analyze_request(payload: RequestAnalysisInput) -> RequestAnalysisOutput:
     try:
         # Run the request analysis and prepare the API response.
         result = MistralAnalyzer().analyze(payload)
-        return RequestAnalysisOutput(analysis=result)
+        return RequestAnalysisOutput(analysis=result, triage=triage(result))
 
     except Exception as exc:
         # Return a gateway error if the AI service fails.

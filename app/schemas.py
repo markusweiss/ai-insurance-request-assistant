@@ -57,3 +57,5 @@ class TriageResult(BaseModel):
 # Defines the API response structure.
 class RequestAnalysisOutput(BaseModel):
     analysis: RequestAnalysis
+    triage: TriageResult
+    
