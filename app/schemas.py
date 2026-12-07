@@ -43,6 +43,16 @@ class RequestAnalysis(BaseModel):
         "Die Analyse muss von einer berechtigten Person geprüft werden."
     )
 
+# Defines the next processing state derived from the analysis.
+class TriageStatus(str, Enum):
+    READY = "ready_for_processing"
+    CLARIFICATION_NEEDED = "clarification_needed"
+
+# Stores the rule-based triage result with traceable reasons.
+class TriageResult(BaseModel):
+    status: TriageStatus
+    priority: Urgency
+    reasons: list[str] = Field(default_factory=list)
 
 # Defines the API response structure.
 class RequestAnalysisOutput(BaseModel):
