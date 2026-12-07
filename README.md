@@ -75,7 +75,13 @@ flowchart LR
 - **Menschliche Prüfung im Code erzwungen:** `requires_human_review` wird nach
   der Modellantwort im Code immer auf `true` gesetzt, unabhängig davon, was das
   Modell zurückgibt. Eine wichtige Sicherheitsregel hängt damit nicht allein vom
-  Prompt ab.  
+  Prompt ab.
+- **Regelbasierte Triage nach dem Modellschritt:** Ob eine Anfrage direkt
+  bearbeitet werden kann oder eine Rückfrage braucht, entscheidet fest
+  programmierter Code und nicht das Modell. Die Regeln sind ohne API-Key
+  testbar, und jede Entscheidung nennt ihre Gründe.
+  Annahme: Ohne Vertragsnummer ist immer eine Rückfrage nötig. Für Neukunden
+  stimmt das nicht.  
 
 ## Voraussetzungen
 
@@ -122,7 +128,7 @@ curl -X POST "http://127.0.0.1:8000/api/v1/requests/analyze" \
 {
   "analysis": {
     "category": "Vertragsverwaltung",
-    "customer_concern": "Fehlende Vertragsunterlagen nach Abschluss einer Versicherung",
+    "customer_concern": "Fehlende Vertragsunterlagen nach Abschluss einer Versicherung und Unsicherheit über den Aktivstatus des Vertrags.",
     "urgency": "normal",
     "extracted_information": {
       "policy_number": null,
@@ -134,13 +140,20 @@ curl -X POST "http://127.0.0.1:8000/api/v1/requests/analyze" \
       ]
     },
     "missing_information": [
-      "Versicherungssumme oder Produktart (falls in der Anfrage implizit enthalten, aber nicht explizit genannt)",
-      "Datum des Vertragsabschlusses (falls nicht durch 'vor einigen Wochen' abgedeckt)"
+      "Versicherungsnummer oder Produktname"
     ],
-    "summary": "Der Kunde hat vor einigen Wochen eine Versicherung abgeschlossen, erhält jedoch noch keine Vertragsunterlagen und fragt nach dem Aktivstatus des Vertrags.",
-    "recommended_next_step": "Kontaktieren Sie den Kunden, um die fehlenden Vertragsunterlagen nachzusenden oder den Versandstatus zu prüfen. Klären Sie dabei, ob der Vertrag bereits aktiv ist oder ob es Verzögerungen im Versand gab. Dokumentieren Sie die Rückmeldung des Kunden.",
+    "summary": "Der Kunde hat vor einigen Wochen eine Versicherung abgeschlossen, erhält jedoch noch keine Vertragsunterlagen und fragt nach dem Aktivstatus des Vertrags. Es fehlen Angaben zur Identifikation des Vertrags.",
+    "recommended_next_step": "Kontaktieren Sie den Kunden, um die fehlende Versicherungsnummer oder den Produktnamen zu erfragen und die Bearbeitung der fehlenden Unterlagen zu veranlassen. Prüfen Sie anschließend, ob der Vertrag aktiv ist und die Unterlagen versendet wurden.",
     "requires_human_review": true,
     "limitations_note": "Es wurde kein tatsächlicher Vertragsstatus geprüft. Die Analyse muss von einer berechtigten Person geprüft werden."
+  },
+  "triage": {
+    "status": "clarification_needed",
+    "priority": "normal",
+    "reasons": [
+      "Vertragsnummer fehlt.",
+      "Fehlende Angaben laut Analyse: Versicherungsnummer oder Produktname"
+    ]
   }
 }
 ```
@@ -149,9 +162,12 @@ Die wichtigsten Felder:
 
 - `urgency`: Dringlichkeit nach der Definition im Systemprompt (`low`, `normal`, `high`).
 - `extracted_information`: Nur Angaben, die ausdrücklich in der Anfrage stehen. Alles andere bleibt `null`, es werden keine Vertragsnummern erfunden.
-- `missing_information`: Angaben, die für die Bearbeitung noch fehlen. Die Evaluation prüft bisher nur, ob überhaupt Angaben als fehlend erkannt werden, nicht, ob die Liste inhaltlich treffend ist. Im Beispiel ist sie es nur teilweise.
+- `missing_information`: Angaben, die für die Bearbeitung noch fehlen. Die Evaluation prüft bisher nur, ob überhaupt Angaben als fehlend erkannt werden, nicht, ob die Liste inhaltlich treffend ist.
+- `triage.status`: Vom Code (nicht vom Modell) abgeleiteter Ablaufstatus. `ready_for_processing`, wenn nichts fehlt, sonst `clarification_needed`.
+- `triage.reasons`: Begründung für den Status, damit die Entscheidung nachvollziehbar bleibt.
 - `recommended_next_step`: Ein Vorschlag für die Sachbearbeitung, keine Entscheidung.
 - `requires_human_review`: Wird im Code immer auf `true` gesetzt, unabhängig von der Modellantwort.
+
 
 Das Ergebnis ist ein Beispiel für einen einzelnen Lauf. Formulierungen können bei erneutem Aufruf abweichen.
 
@@ -279,6 +295,7 @@ flowchart LR
 
 **Umgesetzt:**
 
+- [x] Regelbasierte Triage nach dem Modellschritt (Status und Begründung), mit Tests
 - [x] Strukturierte Analyse mit Pydantic-Validierung und erzwungener menschlicher Prüfung
 - [x] Unit-Tests ohne API-Key (Fake-Service)
 - [x] Evaluation mit 14 synthetischen Fällen, Mehrfachläufen und Prüfung auf Deckungszusagen
@@ -291,7 +308,7 @@ flowchart LR
       beim Schärfen des Prompts nicht verwendet wurden)
 - [ ] Robustere Prüfung auf Deckungszusagen (z. B. ein zweites Modell als Prüfer)
 - [ ] Feste Modellversion statt Alias
-- [ ] Deterministische Pflichtfeldprüfung und Routing nach dem LLM-Schritt
+- [ ] Rückfrage-Entwurf für den Kunden bei fehlenden Angaben (zweiter Modellschritt)
 - [ ] Container-Start in der Pipeline testen (`/health`)
 - [ ] Authentifizierung und Logging mit Korrelations-IDs
 - [ ] Optional: kleines React-Frontend mit menschlicher Freigabe
