@@ -54,8 +54,15 @@ class TriageResult(BaseModel):
     priority: Urgency
     reasons: list[str] = Field(default_factory=list)
 
+# Stores a draft message asking the customer for missing information.
+class ClarificationDraft(BaseModel):
+    subject: str
+    body: str
+    draft_note: str = (
+        "Entwurf: Muss vor dem Versand von einer berechtigten Person geprüft werden."
+    )    
+
 # Defines the API response structure.
 class RequestAnalysisOutput(BaseModel):
     analysis: RequestAnalysis
     triage: TriageResult
-    
