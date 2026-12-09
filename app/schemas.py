@@ -66,3 +66,4 @@ class ClarificationDraft(BaseModel):
 class RequestAnalysisOutput(BaseModel):
     analysis: RequestAnalysis
     triage: TriageResult
+    clarification_draft: ClarificationDraft | None = None

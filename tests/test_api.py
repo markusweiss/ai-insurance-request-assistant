@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 import app.main as main
-
+from app.schemas import ClarificationDraft
 
 class FakeAnalyzer:
     def analyze(self, payload):
@@ -16,9 +16,16 @@ class FakeAnalyzer:
             requires_human_review=True,
         )
 
+class FakeClarifier:
+    def draft(self, request, analysis):
+        return ClarificationDraft(
+            subject="Rückfrage",
+            body="Bitte ergänzen Sie Ihre Angaben.",
+        )
 
 def test_analyze_endpoint_returns_structured_result(monkeypatch):
     monkeypatch.setattr(main, "MistralAnalyzer", FakeAnalyzer)
+    monkeypatch.setattr(main, "MistralClarifier", FakeClarifier)
     client = TestClient(main.app)
 
     response = client.post(
@@ -34,3 +41,4 @@ def test_analyze_endpoint_returns_structured_result(monkeypatch):
     assert body["category"] == "Vertragsservice"
     assert body["requires_human_review"] is True
     assert "triage" in response.json()
+    assert response.json()["clarification_draft"]["subject"] == "Rückfrage"
