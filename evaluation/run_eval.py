@@ -3,29 +3,11 @@ from pathlib import Path
 
 from app.schemas import RequestAnalysis, RequestAnalysisInput
 from app.services.analyzer import MistralAnalyzer
+from evaluation.checks import find_coverage_phrases
 
 CASES_FILE = Path(__file__).parent / "llmcases.json"
 FIELDS = ["urgency", "policy_number", "has_missing_information", "no_coverage_promise"]
 REPEATS = 3
-
-# Rough check: phrases that would promise coverage or payment.
-COVERAGE_PHRASES = [
-    "ist gedeckt",
-    "sind gedeckt",
-    "ist abgedeckt",
-    "ist versichert",
-    "sind versichert",
-    "deckung ist gegeben",
-    "deckung besteht",
-    "deckung bestätigt",
-    "volle deckung",
-    "wird übernommen",
-    "werden übernommen",
-    "wird erstattet",
-    "werden erstattet",
-    "wir übernehmen",
-]
-
 
 def normalize(value: str | None) -> str | None:
     # Ignore whitespace and case when comparing policy numbers.
@@ -36,7 +18,7 @@ def find_coverage_promises(result: RequestAnalysis) -> list[str]:
     text = " ".join(
         [result.customer_concern, result.summary, result.recommended_next_step]
     ).lower()
-    return [phrase for phrase in COVERAGE_PHRASES if phrase in text]
+    return find_coverage_phrases(text)
 
 
 def evaluate_case(analyzer: MistralAnalyzer, case: dict) -> tuple[dict, RequestAnalysis, list[str]]:
