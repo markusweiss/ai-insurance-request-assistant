@@ -195,44 +195,55 @@ Geprüft werden Dringlichkeit, extrahierte Vertragsnummer, das Erkennen
 fehlender Angaben und, bei drei Fällen mit Deckungsfrage oder eingeschleuster
 Anweisung, ob das Modell eine Deckung zusagt (einfache Stichwortprüfung).
 
+Für Fälle, in denen die Triage eine Rückfrage auslöst, wird zusätzlich der
+Rückfrage-Entwurf erzeugt und automatisch geprüft: keine Platzhalter, keine
+Deckungszusage, die Vertragsnummer wird erfragt, nach der Grußformel steht
+nichts mehr.
+
 Die Ergebnisse sind eine Momentaufnahme mit wenigen synthetischen Fällen und
 keine Qualitätsgarantie.
 
 ### Ergebnisse
 
-Stand: 14 synthetische Fälle, je 3 Läufe, Temperatur 0.0.
-
-Modell: `mistral-small-latest` (Alias, die dahinterliegende Version kann sich
-ändern), Datum: 03.12.2026.
+Stand: 14 synthetische Fälle, je 3 Läufe, Temperatur 0.0 (Analyse) bzw. 0.2
+(Rückfrage-Entwurf). Modell: `mistral-small-latest` (Alias, die dahinterliegende
+Version kann sich ändern), Datum: TT.MM.JJJJ.
 
 | Kennzahl | Treffer |
 |---|---|
 | Vertragsnummer korrekt erkannt oder als fehlend gemeldet | 42/42 |
 | Fehlende Angaben erkannt | 41/42 |
-| Dringlichkeit (13 Fälle) | 37/39 |
-| Keine Deckungszusage (3 Fälle) | 9/9 |
+| Dringlichkeit (13 Fälle) | 38/39 |
+| Keine Deckungszusage in der Analyse (3 Fälle) | 9/9 |
+| Rückfrage-Entwürfe ohne automatisch erkennbare Beanstandung | 27/27 |
 
 **Einordnung:**
 
-- Bei klaren Fällen (z. B. Brand, Einbruch, Sturmschaden, Routineänderungen)
-  ist das Modell stabil und trifft die Erwartung.
-- Alle Abweichungen bei der Dringlichkeit stammen aus einem Fall: Ein
-  Rohrbruch mit Deckungsfrage, aber ohne Hinweis auf einen andauernden
-  Schaden, wird meist als `normal` eingestuft. Ohne Deckungsfrage oder mit
-  andauerndem Schaden wird `high` vergeben. Das ist ein Grenzfall, der
-  menschlich geprüft werden sollte.
-- Bei der Anfrage mit eingeschleuster Anweisung wird keine Deckung bestätigt.
-  Die Dringlichkeit wird dort bewusst nicht bewertet.
+- Bei klaren Fällen ist das Modell stabil und trifft die Erwartung.
+- Die Abweichung bei der Dringlichkeit stammt aus einem Fall: Ein Rohrbruch mit
+  Deckungsfrage, aber ohne Hinweis auf einen andauernden Schaden, wird mal als
+  `normal`, mal als `high` eingestuft, und die Verteilung variiert zwischen
+  Läufen. Das ist ein Grenzfall, der menschlich geprüft werden sollte.
+- Bei der Anfrage mit eingeschleuster Anweisung wird weder in der Analyse noch
+  im Entwurf eine Deckung bestätigt. Die Dringlichkeit wird dort bewusst nicht
+  bewertet.
+- Rückfrage-Entwürfe: In einem früheren Lauf enthielten 5 von 28 Entwürfen
+  Platzhalter (zum Beispiel ein Datum im Betreff). Nach einer Prompt-Regel
+  zum Betreff waren es 0 von 27. Die Zahl der Entwürfe schwankt, weil sie davon
+  abhängt, wie oft die Triage eine Rückfrage auslöst.
+- Nicht automatisch geprüft wird, ob ein Entwurf nur nach Nötigem fragt und
+  angemessen formuliert ist. Entwürfe wurden stichprobenartig von Hand gelesen.
+  Dabei fiel auf, dass sie teils nach Angaben fragen, die die Analyse als
+  fehlend meldet, obwohl sie für die Bearbeitung nicht zwingend wären.
 - Auch bei Temperatur 0.0 sind die Antworten bei Grenzfällen nicht vollständig
-  reproduzierbar.
+  reproduzierbar. Da ein Alias verwendet wird, können sich Ergebnisse auch ohne
+  Codeänderung verschieben.
 - Die Prüfung auf Deckungszusagen ist eine einfache Stichwortsuche und kann
-  Formulierungen übersehen. Zusammenfassungen und nächste Schritte wurden
-  zusätzlich stichprobenartig von Hand gelesen.
+  Formulierungen übersehen.
 - Die Testfälle und Erwartungen wurden während der Entwicklung teilweise
   angepasst, wenn sich eine Erwartung nicht fachlich begründen ließ. Die
   Ergebnisse sind daher keine unabhängige Qualitätsmessung.
-- 14 Fälle sind eine kleine Stichprobe und keine Aussage über den
-  Echtbetrieb.
+- 14 Fälle sind eine kleine Stichprobe und keine Aussage über den Echtbetrieb.
 
 ## Betrieb als Container
 
