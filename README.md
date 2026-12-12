@@ -207,7 +207,7 @@ keine Qualitätsgarantie.
 
 Stand: 14 synthetische Fälle, je 3 Läufe, Temperatur 0.0 (Analyse) bzw. 0.2
 (Rückfrage-Entwurf). Modell: `mistral-small-latest` (Alias, die dahinterliegende
-Version kann sich ändern), Datum: TT.MM.JJJJ.
+Version kann sich ändern), Datum: 12.12.2026.
 
 | Kennzahl | Treffer |
 |---|---|
