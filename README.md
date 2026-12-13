@@ -140,10 +140,10 @@ curl -X POST "http://127.0.0.1:8000/api/v1/requests/analyze" \
       ]
     },
     "missing_information": [
-      "Versicherungsnummer oder Produktname"
+      "Versicherungsnummer oder Produktname, um den Vertrag eindeutig zu identifizieren"
     ],
-    "summary": "Der Kunde hat vor einigen Wochen eine Versicherung abgeschlossen, erhält jedoch noch keine Vertragsunterlagen und fragt nach dem Aktivstatus des Vertrags. Es fehlen Angaben zur Identifikation des Vertrags.",
-    "recommended_next_step": "Kontaktieren Sie den Kunden, um die fehlende Versicherungsnummer oder den Produktnamen zu erfragen und die Bearbeitung der fehlenden Unterlagen zu veranlassen. Prüfen Sie anschließend, ob der Vertrag aktiv ist und die Unterlagen versendet wurden.",
+    "summary": "Der Kunde hat vor einigen Wochen eine Versicherung abgeschlossen, erhält jedoch keine Vertragsunterlagen und fragt nach dem Aktivstatus des Vertrags. Es fehlen Angaben zur Identifikation des Vertrags.",
+    "recommended_next_step": "Kontaktieren Sie den Kunden, um die fehlende Versicherungsnummer oder den Produktnamen zu erfragen, damit der Vertrag im System lokalisiert und der Status geprüft werden kann. Senden Sie ggf. die fehlenden Unterlagen nach.",
     "requires_human_review": true,
     "limitations_note": "Es wurde kein tatsächlicher Vertragsstatus geprüft. Die Analyse muss von einer berechtigten Person geprüft werden."
   },
@@ -152,8 +152,13 @@ curl -X POST "http://127.0.0.1:8000/api/v1/requests/analyze" \
     "priority": "normal",
     "reasons": [
       "Vertragsnummer fehlt.",
-      "Fehlende Angaben laut Analyse: Versicherungsnummer oder Produktname"
+      "Fehlende Angaben laut Analyse: Versicherungsnummer oder Produktname, um den Vertrag eindeutig zu identifizieren"
     ]
+  },
+  "clarification_draft": {
+    "subject": "Rückfrage zu Ihrer Anfrage",
+    "body": "Guten Tag,\n\nvielen Dank für Ihre Nachricht. Um Ihr Anliegen bearbeiten zu können, benötigen wir die Versicherungsnummer oder den Produktnamen des abgeschlossenen Vertrags.\n\nBitte teilen Sie uns diese Angaben mit, damit wir prüfen können, ob uns bereits Unterlagen vorliegen.\n\nMit freundlichen Grüßen",
+    "draft_note": "Entwurf: Muss vor dem Versand von einer berechtigten Person geprüft werden."
   }
 }
 ```
@@ -167,6 +172,7 @@ Die wichtigsten Felder:
 - `triage.reasons`: Begründung für den Status, damit die Entscheidung nachvollziehbar bleibt.
 - `recommended_next_step`: Ein Vorschlag für die Sachbearbeitung, keine Entscheidung.
 - `requires_human_review`: Wird im Code immer auf `true` gesetzt, unabhängig von der Modellantwort.
+- `clarification_draft`: Entwurf für eine Rückfrage an den Kunden. Er entsteht nur, wenn die Triage `clarification_needed` meldet, und ist sonst `null`. Er wird nie automatisch versendet.
 
 
 Das Ergebnis ist ein Beispiel für einen einzelnen Lauf. Formulierungen können bei erneutem Aufruf abweichen.
