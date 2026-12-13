@@ -274,14 +274,20 @@ Betrieb aussehen könnte. Nichts davon ist umgesetzt.
 
 ```mermaid
 flowchart LR
-    A["Sachbearbeitung<br/>Fachanwendung"] --> B["API-Schicht<br/>Authentifizierung"]
-    B --> C["Container-Dienst<br/>FastAPI-Anwendung"]
-    C --> D["LLM-Zugang<br/>freigegebener Anbieter"]
-    C --> E["Secret-Verwaltung<br/>API-Schlüssel"]
-    C --> F["Logging und Monitoring<br/>ohne Nachrichteninhalte"]
-    G["CI/CD-Pipeline"] --> H["Container-Registry"]
-    H --> C
+    A["Kundenanfrage<br/>Betreff und Nachricht"] --> B["REST-Endpunkt<br/>POST /api/v1/requests/analyze"]
+    B --> C["Analyse<br/>Mistral API"]
+    C --> D["Pydantic-Validierung<br/>strukturierte Antwort"]
+    D --> E{"Triage<br/>Regeln im Code"}
+    E -- "nichts fehlt" --> G
+    E -- "Angaben fehlen" --> F["Rückfrage-Entwurf<br/>Mistral API, optional"]
+    F --> G["JSON-Ergebnis<br/>Analyse, Triage, Entwurf"]
+    G --> H["Menschliche Prüfung<br/>Sachbearbeitung entscheidet und versendet"]
 ```
+
+Der Ablauf ist **mehrstufig und kontrolliert**: Modell (Analyse), Regeln im
+Code (Triage), bei Bedarf wieder Modell (Rückfrage-Entwurf), zuletzt ein
+Mensch. Es ist kein autonomer Agent. Das Modell entscheidet nie über den
+Ablauf, und nichts wird automatisch an Kunden versendet.
 
 **Entscheidungen und offene Punkte:**
 
@@ -301,6 +307,10 @@ flowchart LR
   die Evaluation erneut.
 - **Menschliche Prüfung:** Bleibt in jeder Ausbaustufe verpflichtend und wird
   im Code erzwungen.
+- **Rückfrage-Entwurf optional und nie automatisch versendet:** Fällt der
+zweite Modellaufruf aus, wird die Analyse trotzdem geliefert. Der Entwurf
+trägt den Hinweis, dass er vor dem Versand geprüft werden muss. Dieser
+Hinweis kommt aus dem Code und nicht vom Modell.
 
 ## Stand und Ausblick
 
@@ -312,6 +322,8 @@ flowchart LR
 - [x] Evaluation mit 14 synthetischen Fällen, Mehrfachläufen und Prüfung auf Deckungszusagen
 - [x] Definierte Dringlichkeitsstufen im Systemprompt, abgeleitet aus Evaluationsbefunden
 - [x] CI-Pipeline (Tests, Docker-Image-Build) und Dockerfile
+- [x] Rückfrage-Entwurf als zweiter Modellschritt, bei Bedarf von der Triage
+      ausgelöst, mit automatischen Prüfungen in der Evaluation
 
 **Geplant:**
 
@@ -319,9 +331,11 @@ flowchart LR
       beim Schärfen des Prompts nicht verwendet wurden)
 - [ ] Robustere Prüfung auf Deckungszusagen (z. B. ein zweites Modell als Prüfer)
 - [ ] Feste Modellversion statt Alias
-- [ ] Rückfrage-Entwurf für den Kunden bei fehlenden Angaben (zweiter Modellschritt)
 - [ ] Container-Start in der Pipeline testen (`/health`)
 - [ ] Authentifizierung und Logging mit Korrelations-IDs
 - [ ] Optional: kleines React-Frontend mit menschlicher Freigabe
 - [ ] Inhaltliche Qualität der Liste fehlender Angaben bewerten (nicht nur, ob sie leer ist)
+- [ ] Feste Liste möglicher fehlender Angaben statt Freitext (macht Triage und
+      Evaluation vollständig prüfbar)
+- [ ] Inhaltliche Bewertung der Entwürfe (fragen sie nur nach Nötigem?)
 
