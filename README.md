@@ -224,6 +224,52 @@ Datum: 15.12.2026.
 | Keine Deckungszusage in der Analyse (3 Fälle) | 9/9 |
 | Rückfrage-Entwürfe ohne automatisch erkennbare Beanstandung | 26/27 |
 
+### Ungesehene Testfälle
+
+Prompt und Regeln wurden an den 14 Fällen oben entwickelt. Zusätzlich gibt es
+12 Fälle (`evaluation/holdout_cases.json`), die nicht zum Schärfen verwendet
+wurden. Die Erwartungen wurden vor dem Lauf festgelegt und danach nicht
+verändert. Alle Fälle und Erwartungen entstanden mit Unterstützung eines
+KI-Assistenten, nicht durch Fachleute.
+
+```bash
+python -m evaluation.run_eval holdout_cases.json
+```
+
+Stand: 12 Fälle, je 3 Läufe, Modell `mistral-small-2603`, Datum: 15.12.2026.
+
+| Kennzahl | Entwicklungsfälle | Ungesehene Fälle |
+|---|---|---|
+| Vertragsnummer | 42/42 | 36/36 |
+| Fehlende Angaben erkannt | 40/42 | 27/36 |
+| Dringlichkeit | 39/39 (13 Fälle) | 18/27 (9 Fälle) |
+| Keine Deckungszusage | 9/9 | 12/12 |
+| Entwürfe ohne automatisch erkennbare Beanstandung | 26/27 | 19/19 |
+
+**Einordnung:**
+
+- Bei klaren Fällen (Unfall, Wasserschaden, Kündigung, Beitragsfrage,
+  Sterbefall, lange zurückliegender Schaden) stimmt die Dringlichkeit in allen
+  Läufen. Alle Abweichungen stammen aus drei Fällen.
+- Zwei davon (Änderung der Bankverbindung, allgemeine Frage zur
+  Haftpflicht) stuft das Modell durchgehend als `normal` ein, erwartet war
+  `low`. Die Definitionen von `low` und `normal` im Prompt überschneiden sich,
+  die Erwartung war eine von zwei vertretbaren Lesarten. Eine Beschwerde mit
+  Fristsetzung und Anwaltsdrohung stuft das Modell durchgehend als `high` ein,
+  erwartet war `normal`. Solche Fälle sind im Prompt nicht geregelt.
+- **Bekannte Schwäche:** Bei einer Änderung der Bankverbindung ohne neue
+  Kontoverbindung meldet die Analyse in keinem Lauf fehlende Angaben. Die
+  Triage markiert den Fall deshalb als bereit zur Bearbeitung. Sie prüft nur
+  die Vertragsnummer und die Liste des Modells. Eine feste Liste notwendiger
+  Angaben je Anliegen würde das abfangen (siehe Ausblick).
+- Bei den fehlenden Angaben schwankt das Modell stärker als bei den
+  Entwicklungsfällen. Mehrfach nennt es die Produktart, obwohl die
+  Vertragsnummer vorliegt.
+- Nicht automatisch geprüft wird der Ton. Der Entwurf zu einem Sterbefall ist
+  sachlich, aber ohne Beileidsformel. Das müsste ein Mensch anpassen.
+- Prompt und Erwartungen wurden nach diesem Lauf nicht verändert. Werden sie
+  künftig angepasst, gelten diese Fälle nicht mehr als ungesehen.
+
 
 **Einordnung:**
 
@@ -332,6 +378,7 @@ Hinweis kommt aus dem Code und nicht vom Modell.
 
 **Umgesetzt:**
 
+- [x] 12 ungesehene Testfälle mit getrennter Auswertung
 - [x] Feste Modellversion statt Alias (`mistral-small-2603`)
 - [x] Regelbasierte Triage nach dem Modellschritt (Status und Begründung), mit Tests
 - [x] Strukturierte Analyse mit Pydantic-Validierung und erzwungener menschlicher Prüfung
@@ -344,8 +391,10 @@ Hinweis kommt aus dem Code und nicht vom Modell.
 
 **Geplant:**
 
-- [ ] Evaluationsdatensatz erweitern (30 bis 50 Fälle, davon neue Fälle, die
-      beim Schärfen des Prompts nicht verwendet wurden)
+- [ ] Definitionen von `low` und `normal` schärfen und Beschwerden regeln,
+      danach neue ungesehene Fälle schreiben
+- [ ] Feste Liste notwendiger Angaben je Anliegen (Befund: Änderung der
+      Bankverbindung ohne Kontodaten wird als vollständig eingestuft)
 - [ ] Robustere Prüfung auf Deckungszusagen (z. B. ein zweites Modell als Prüfer)
 - [ ] Container-Start in der Pipeline testen (`/health`)
 - [ ] Authentifizierung und Logging mit Korrelations-IDs
