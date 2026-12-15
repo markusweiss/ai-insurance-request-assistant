@@ -1,3 +1,4 @@
+import sys
 import json
 from pathlib import Path
 
@@ -7,7 +8,6 @@ from app.services.clarifier import MistralClarifier
 from app.services.triage import triage
 from evaluation.checks import check_draft, find_coverage_phrases
 
-CASES_FILE = Path(__file__).parent / "llmcases.json"
 FIELDS = ["urgency", "policy_number", "has_missing_information", "no_coverage_promise"]
 REPEATS = 3
 
@@ -67,7 +67,9 @@ def evaluate_case(analyzer: MistralAnalyzer, clarifier: MistralClarifier, case: 
 
 
 def main() -> None:
-    cases = json.loads(CASES_FILE.read_text(encoding="utf-8"))
+    file_name = sys.argv[1] if len(sys.argv) > 1 else "llmcases.json"
+    print(f"Testfälle: {file_name}")
+    cases = json.loads((Path(__file__).parent / file_name).read_text(encoding="utf-8"))
     analyzer = MistralAnalyzer()
     clarifier = MistralClarifier()
     hits = {field: 0 for field in FIELDS}
