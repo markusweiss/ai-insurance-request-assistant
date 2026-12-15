@@ -83,6 +83,7 @@ def main() -> None:
         wanted = {}
         last_result = None
         last_draft = None
+        flawed_draft = None
         draft_runs = 0
         draft_ok_runs = 0
         draft_problems_seen: list[str] = []
@@ -108,12 +109,15 @@ def main() -> None:
                 draft_runs += 1
                 if outcome["draft"] is not None:
                     last_draft = outcome["draft"]
+
                 if problems:
+                    if outcome["draft"] is not None:
+                        flawed_draft = outcome["draft"]
                     for problem in problems:
                         if problem not in draft_problems_seen:
                             draft_problems_seen.append(problem)
                 else:
-                    draft_ok_runs += 1
+                    draft_ok_runs += 1 
 
         if runs == 0:
             continue
@@ -143,6 +147,9 @@ def main() -> None:
             print(f"  {status} Entwurf ({draft_ok_runs}/{draft_runs} ohne Beanstandung)")
             for problem in draft_problems_seen:
                 print(f"         Problem: {problem}")
+            if flawed_draft is not None:
+                print(f"  Beanstandeter Entwurf (letzter betroffener Lauf): {flawed_draft.subject}")
+                print("  " + flawed_draft.body.replace("\n", "\n  "))    
             if last_draft is not None:
                 print(f"  Entwurf (letzter Lauf): {last_draft.subject}")
                 print("  " + last_draft.body.replace("\n", "\n  "))
