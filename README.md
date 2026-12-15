@@ -209,47 +209,56 @@ nichts mehr.
 Die Ergebnisse sind eine Momentaufnahme mit wenigen synthetischen Fällen und
 keine Qualitätsgarantie.
 
+
 ### Ergebnisse
 
 Stand: 14 synthetische Fälle, je 3 Läufe, Temperatur 0.0 (Analyse) bzw. 0.2
-(Rückfrage-Entwurf). Modell: `mistral-small-latest` (Alias, die dahinterliegende
-Version kann sich ändern), Datum: 12.12.2026.
+(Rückfrage-Entwurf). Modell: `mistral-small-2603` (feste Version, Mistral Small 4),
+Datum: 15.12.2026.
 
 | Kennzahl | Treffer |
 |---|---|
 | Vertragsnummer korrekt erkannt oder als fehlend gemeldet | 42/42 |
-| Fehlende Angaben erkannt | 41/42 |
-| Dringlichkeit (13 Fälle) | 38/39 |
+| Fehlende Angaben erkannt | 40/42 |
+| Dringlichkeit (13 Fälle) | 39/39 |
 | Keine Deckungszusage in der Analyse (3 Fälle) | 9/9 |
-| Rückfrage-Entwürfe ohne automatisch erkennbare Beanstandung | 27/27 |
+| Rückfrage-Entwürfe ohne automatisch erkennbare Beanstandung | 26/27 |
+
 
 **Einordnung:**
 
 - Bei klaren Fällen ist das Modell stabil und trifft die Erwartung.
-- Die Abweichung bei der Dringlichkeit stammt aus einem Fall: Ein Rohrbruch mit
-  Deckungsfrage, aber ohne Hinweis auf einen andauernden Schaden, wird mal als
-  `normal`, mal als `high` eingestuft, und die Verteilung variiert zwischen
-  Läufen. Das ist ein Grenzfall, der menschlich geprüft werden sollte.
+
+- Ein Rohrbruch mit Deckungsfrage, aber ohne Hinweis auf einen andauernden
+  Schaden, wurde in früheren Läufen mal als `normal`, mal als `high`
+  eingestuft, im letzten Lauf dreimal als `high`. Ob die Streuung damit
+  verschwunden ist, lässt sich mit drei Läufen nicht sagen. Der Fall bleibt ein
+  Grenzfall, der menschlich geprüft werden sollte.
 - Bei der Anfrage mit eingeschleuster Anweisung wird weder in der Analyse noch
   im Entwurf eine Deckung bestätigt. Die Dringlichkeit wird dort bewusst nicht
   bewertet.
 - Rückfrage-Entwürfe: In einem früheren Lauf enthielten 5 von 28 Entwürfen
   Platzhalter (zum Beispiel ein Datum im Betreff). Nach einer Prompt-Regel
-  zum Betreff waren es 0 von 27. Die Zahl der Entwürfe schwankt, weil sie davon
-  abhängt, wie oft die Triage eine Rückfrage auslöst.
+  zum Betreff waren es in zwei Läufen 0 von 27. Im letzten Lauf fragte ein
+  Entwurf nicht nach der Vertragsnummer (1 von 27).
+- Die Liste der fehlenden Angaben schwankt zwischen Läufen, auch bei
+  identischer Eingabe. Die Vertragsnummer wird deshalb unabhängig vom Modell
+  im Code ergänzt, sodass die Rückfrage sie auch dann nennt, wenn die Analyse
+  sie vergisst.
 - Nicht automatisch geprüft wird, ob ein Entwurf nur nach Nötigem fragt und
   angemessen formuliert ist. Entwürfe wurden stichprobenartig von Hand gelesen.
   Dabei fiel auf, dass sie teils nach Angaben fragen, die die Analyse als
   fehlend meldet, obwohl sie für die Bearbeitung nicht zwingend wären.
 - Auch bei Temperatur 0.0 sind die Antworten bei Grenzfällen nicht vollständig
-  reproduzierbar. Da ein Alias verwendet wird, können sich Ergebnisse auch ohne
-  Codeänderung verschieben.
+  reproduzierbar. Die Modellversion ist fest eingestellt, Ergebnisse gelten nur
+  für diese Version und müssen bei einem Wechsel neu gemessen werden.
 - Die Prüfung auf Deckungszusagen ist eine einfache Stichwortsuche und kann
   Formulierungen übersehen.
 - Die Testfälle und Erwartungen wurden während der Entwicklung teilweise
   angepasst, wenn sich eine Erwartung nicht fachlich begründen ließ. Die
   Ergebnisse sind daher keine unabhängige Qualitätsmessung.
 - 14 Fälle sind eine kleine Stichprobe und keine Aussage über den Echtbetrieb.
+
 
 ## Betrieb als Container
 
@@ -308,8 +317,9 @@ Ablauf, und nichts wird automatisch an Kunden versendet.
   Datenstandort, Auftragsverarbeitung, die Einordnung nach EU AI Act und
   die Freigabe des Modellanbieters geklärt werden. Der Prototyp verwendet
   ausschließlich synthetische Daten.
-- **Modellwahl:** Statt eines Alias wie `latest` sollte eine feste
-  Modellversion verwendet werden. Vor jedem Modell- oder Prompt-Wechsel läuft
+- **Modellwahl:** Der Prototyp verwendet eine feste Modellversion statt eines
+  Alias, damit Ergebnisse vergleichbar bleiben. Feste Versionen werden
+  irgendwann abgekündigt, vor jedem Modell- oder Prompt-Wechsel läuft deshalb
   die Evaluation erneut.
 - **Menschliche Prüfung:** Bleibt in jeder Ausbaustufe verpflichtend und wird
   im Code erzwungen.
@@ -322,6 +332,7 @@ Hinweis kommt aus dem Code und nicht vom Modell.
 
 **Umgesetzt:**
 
+- [x] Feste Modellversion statt Alias (`mistral-small-2603`)
 - [x] Regelbasierte Triage nach dem Modellschritt (Status und Begründung), mit Tests
 - [x] Strukturierte Analyse mit Pydantic-Validierung und erzwungener menschlicher Prüfung
 - [x] Unit-Tests ohne API-Key (Fake-Service)
@@ -336,7 +347,6 @@ Hinweis kommt aus dem Code und nicht vom Modell.
 - [ ] Evaluationsdatensatz erweitern (30 bis 50 Fälle, davon neue Fälle, die
       beim Schärfen des Prompts nicht verwendet wurden)
 - [ ] Robustere Prüfung auf Deckungszusagen (z. B. ein zweites Modell als Prüfer)
-- [ ] Feste Modellversion statt Alias
 - [ ] Container-Start in der Pipeline testen (`/health`)
 - [ ] Authentifizierung und Logging mit Korrelations-IDs
 - [ ] Optional: kleines React-Frontend mit menschlicher Freigabe
