@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { AnalyzeResponse, TriageStatus, Urgency } from '../types'
+import { cardStyle } from '../styles'
+import DraftEditor from './DraftEditor'
 
 const URGENCY_LABEL: Record<Urgency, string> = {
   low: 'Niedrig',
@@ -16,14 +18,6 @@ const URGENCY_STYLE: Record<Urgency, CSSProperties> = {
 const TRIAGE_LABEL: Record<TriageStatus, string> = {
   ready_for_processing: 'Bereit zur Bearbeitung',
   clarification_needed: 'Rückfrage nötig',
-}
-
-const cardStyle: CSSProperties = {
-  background: '#fff',
-  border: '1px solid #dde1e6',
-  borderRadius: 8,
-  padding: '1rem',
-  marginBottom: '1rem',
 }
 
 const badgeStyle: CSSProperties = {
@@ -110,6 +104,18 @@ export default function ResultView({ result }: { result: AnalyzeResponse }) {
 
       <div style={cardStyle}>
         <h2 style={{ marginTop: 0 }}>Vorschlag für den nächsten Schritt</h2>
+
+      {result.clarification_draft ? (
+        <DraftEditor draft={result.clarification_draft} />
+      ) : (
+        triage.status === 'clarification_needed' && (
+          <div style={cardStyle}>
+            Für diesen Fall konnte kein Rückfrage-Entwurf erstellt werden. Die
+            Analyse ist trotzdem gültig.
+          </div>
+        )
+      )}
+
         <p style={{ marginBottom: 0 }}>{analysis.recommended_next_step}</p>
       </div>
 
