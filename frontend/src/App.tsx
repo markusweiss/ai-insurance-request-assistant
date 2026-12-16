@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { analyzeRequest } from './api'
 import type { AnalyzeResponse } from './types'
+import ResultView from './components/ResultView'
 
 export default function App() {
   const [subject, setSubject] = useState('')
@@ -55,11 +56,7 @@ export default function App() {
 
       {error && <p style={{ color: '#b00020' }}>{error}</p>}
 
-      {result && (
-        <pre style={{ background: '#fff', padding: '1rem', overflow: 'auto' }}>
-          {JSON.stringify(result, null, 2)}
-        </pre>
-      )}
+      {result && <ResultView result={result} />}
     </main>
   )
 }
