@@ -177,6 +177,46 @@ Die wichtigsten Felder:
 
 Das Ergebnis ist ein Beispiel für einen einzelnen Lauf. Formulierungen können bei erneutem Aufruf abweichen.
 
+
+## Frontend (Prototyp)
+
+![Screenshot der Oberfläche](docs/frontend_1.png)
+![Screenshot der Oberfläche](docs/frontend_2.png)
+
+Eine kleine Oberfläche (React, TypeScript, Vite) zeigt, wie die Sachbearbeitung
+mit dem Ergebnis arbeiten würde: Nachricht eingeben, Einordnung, Analyse,
+fehlende Angaben und den Rückfrage-Entwurf ansehen.
+
+Start in zwei Terminals:
+
+```bash
+# Terminal 1: Backend (Repo-Wurzel, aktivierte Umgebung)
+uvicorn app.main:app --reload
+
+# Terminal 2: Frontend
+cd frontend
+npm install
+npm run dev
+```
+
+Danach `http://localhost:5173` öffnen.
+
+**Entscheidungen und Grenzen:**
+
+- **Kein Senden-Knopf:** Der Entwurf lässt sich bearbeiten und kopieren, der
+  Versand bleibt bei der Sachbearbeitung. Die Oberfläche kennzeichnet die
+  Analyse als Vorschlag.
+- **Proxy statt CORS:** Der Entwicklungsserver leitet Anfragen an die API
+  weiter, das Frontend enthält keinen API-Schlüssel.
+- **Typen von Hand gepflegt:** Die TypeScript-Typen spiegeln die Antwort der
+  API, werden aber nicht automatisch geprüft. Sie ließen sich aus dem
+  OpenAPI-Schema der API erzeugen.
+- Keine Authentifizierung, keine automatisierten Frontend-Tests, nicht Teil
+  des Docker-Images. Die Pipeline prüft Typen und Build.
+- Nur für synthetische Beispieldaten gedacht.
+
+
+
 ## Tests
 
 ```bash
@@ -378,6 +418,7 @@ Hinweis kommt aus dem Code und nicht vom Modell.
 
 **Umgesetzt:**
 
+- [x] Frontend zum Ansehen des Ergebnisses und zum Bearbeiten und Kopieren des Entwurfs
 - [x] 12 ungesehene Testfälle mit getrennter Auswertung
 - [x] Feste Modellversion statt Alias (`mistral-small-2603`)
 - [x] Regelbasierte Triage nach dem Modellschritt (Status und Begründung), mit Tests
@@ -391,6 +432,8 @@ Hinweis kommt aus dem Code und nicht vom Modell.
 
 **Geplant:**
 
+- [ ] Freigabe-Ablauf mit Protokoll (wer hat was wann freigegeben)
+- [ ] Frontend-Typen aus dem OpenAPI-Schema erzeugen, Frontend-Tests
 - [ ] Definitionen von `low` und `normal` schärfen und Beschwerden regeln,
       danach neue ungesehene Fälle schreiben
 - [ ] Feste Liste notwendiger Angaben je Anliegen (Befund: Änderung der
@@ -398,7 +441,6 @@ Hinweis kommt aus dem Code und nicht vom Modell.
 - [ ] Robustere Prüfung auf Deckungszusagen (z. B. ein zweites Modell als Prüfer)
 - [ ] Container-Start in der Pipeline testen (`/health`)
 - [ ] Authentifizierung und Logging mit Korrelations-IDs
-- [ ] Optional: kleines React-Frontend mit menschlicher Freigabe
 - [ ] Inhaltliche Qualität der Liste fehlender Angaben bewerten (nicht nur, ob sie leer ist)
 - [ ] Feste Liste möglicher fehlender Angaben statt Freitext (macht Triage und
       Evaluation vollständig prüfbar)
