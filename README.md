@@ -446,3 +446,6 @@ Hinweis kommt aus dem Code und nicht vom Modell.
       Evaluation vollständig prüfbar)
 - [ ] Inhaltliche Bewertung der Entwürfe (fragen sie nur nach Nötigem?)
 
+## Lizenz
+
+MIT, siehe [LICENSE](LICENSE). Alle Daten sind synthetisch.
